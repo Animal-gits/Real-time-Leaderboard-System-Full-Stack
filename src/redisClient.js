@@ -1,7 +1,7 @@
 const Redis = require("ioredis")
 
 const redisHost = process.env.REDIS_HOST || "127.0.0.1"
-const redisPort = Number.parseInt(process.env.REDIS_PORT) || 6397
+const redisPort = Number.parseInt(process.env.REDIS_PORT, 10) || 6379
 
 
 const redis = new Redis({
@@ -26,3 +26,5 @@ redis.on("connect", () => {
 redis.on("error" , (error) => {
     console.error("Error connecting to Redis:" , error.message)
 })
+
+module.exports = redis
