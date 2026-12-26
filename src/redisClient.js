@@ -6,5 +6,23 @@ const redisPort = Number.parseInt(process.env.REDIS_PORT) || 6397
 
 const redis = new Redis({
     host: redisHost,
-    port: redisPort
+    port: redisPort,
+    lazyConnect: true,
+    retryStrategy(retryCount){
+        if(retryCount > 5){
+            console.error("Redis connection failed after 5 retries")
+            console.error("Make sure your Redis server is running")
+            return null
+        }
+
+        return Math.min(retryCount * 300 , 3000)
+    }
+})
+
+redis.on("connect", () => {
+    console.log(`Redis Server Connected ${redisHost}:${redisPort}`)
+})
+
+redis.on("error" , (error) => {
+    console.error("Error connecting to Redis:" , error.message)
 })
